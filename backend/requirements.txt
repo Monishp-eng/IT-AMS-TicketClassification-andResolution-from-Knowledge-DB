@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+groq
+scikit-learn
+sqlalchemy
+psycopg2-binary
+python-dotenv
+pydantic
+PyJWT
+bcrypt
+python-multipart
+pytest

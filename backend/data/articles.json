@@ -1,0 +1,288 @@
+[
+  {
+    "id": "KB-001",
+    "title": "Invalid session error on HR Portal login",
+    "category": "Access",
+    "subcategory": "Login failure",
+    "app": "HR Portal",
+    "error_codes": ["AUTH-401"],
+    "keywords": ["login", "session", "sso", "invalid", "expired"],
+    "symptoms": "User cannot log into HR Portal and sees 'Invalid session' with error AUTH-401, even with correct credentials.",
+    "cause": "A stale or expired SSO session cookie is sent to HR Portal after the identity provider session has ended.",
+    "prerequisites": "User has an active HR Portal account and can reach the corporate network or VPN.",
+    "steps": [
+      "Sign out of all HR Portal browser tabs.",
+      "Clear browser cookies and cached files for the HR Portal site.",
+      "Close and reopen the browser, then sign in again through the SSO page.",
+      "If the error persists, try a private/incognito window to rule out browser extensions."
+    ],
+    "escalation": "Escalate to IAM Team if AUTH-401 persists after clearing cookies, or if several users report it at the same time."
+  },
+  {
+    "id": "KB-002",
+    "title": "Password reset link expired or already used on ClaimDesk",
+    "category": "Access",
+    "subcategory": "Password reset",
+    "app": "ClaimDesk",
+    "error_codes": ["AUTH-410"],
+    "keywords": ["password", "reset", "link", "expired", "email", "token"],
+    "symptoms": "User clicks the password reset link from the ClaimDesk email and gets 'Reset link expired or already used' (AUTH-410), so they cannot set a new password.",
+    "cause": "Reset tokens are valid for 15 minutes and can be used only once. Email security scanners sometimes open the link first and consume the token.",
+    "prerequisites": "User can open their registered work email and knows their ClaimDesk username.",
+    "steps": [
+      "Request a new reset link from the ClaimDesk login page using 'Forgot password'.",
+      "Use only the newest reset email, within 15 minutes, and ignore older ones.",
+      "Copy the link and paste it into a private/incognito browser window instead of clicking it from the mail preview.",
+      "Set a new password that meets the policy (12+ characters, at least one number and one symbol) and sign in."
+    ],
+    "escalation": "Escalate to IAM Team if a fresh link fails with AUTH-410 within 15 minutes, or if the reset email never arrives."
+  },
+  {
+    "id": "KB-003",
+    "title": "Access denied (AUTH-403) on order approval screens in OrderHub",
+    "category": "Access",
+    "subcategory": "Permission denied",
+    "app": "OrderHub",
+    "error_codes": ["AUTH-403"],
+    "keywords": ["permission", "denied", "role", "approval", "forbidden", "access"],
+    "symptoms": "User can log into OrderHub but gets 'Access denied – AUTH-403' when opening the Order Approval or Refunds screens.",
+    "cause": "The user's OrderHub role does not include the approver permission, usually because a team move or role review removed it.",
+    "prerequisites": "Manager approval for the role change, the user's OrderHub username and the screen they need.",
+    "steps": [
+      "Confirm which screen shows AUTH-403 and note the exact time.",
+      "Check the user's current roles under OrderHub > My Profile > Roles.",
+      "Raise an access request for the 'Order Approver' role with the manager's approval attached.",
+      "After the role is granted, sign out and sign back in so the new permissions load."
+    ],
+    "escalation": "Escalate to IAM Team if AUTH-403 continues after the approved role is assigned and the user has signed in again."
+  },
+  {
+    "id": "KB-004",
+    "title": "Stock search very slow in InvenTrack during peak hours",
+    "category": "Performance",
+    "subcategory": "Slow response",
+    "app": "InvenTrack",
+    "error_codes": ["PERF-301"],
+    "keywords": ["slow", "search", "stock", "loading", "warehouse", "spinner"],
+    "symptoms": "Stock search and item lookup in InvenTrack take 30 seconds or more, with a loading spinner and sometimes the banner 'Query taking longer than expected (PERF-301)'.",
+    "cause": "Searches without a warehouse filter scan the full inventory table, and peak-hour load (9–11 AM) slows the shared database.",
+    "prerequisites": "User can log into InvenTrack and knows which warehouse they work with.",
+    "steps": [
+      "Select a warehouse filter before searching instead of searching all warehouses.",
+      "Search by exact SKU or item code rather than partial item names.",
+      "Clear the InvenTrack browser cache and reload the page.",
+      "If many users are affected, note the start time and number of users and check the InvenTrack status page."
+    ],
+    "escalation": "Escalate to Infrastructure Team if filtered searches still take more than 30 seconds, or PERF-301 appears for multiple users."
+  },
+  {
+    "id": "KB-005",
+    "title": "Payslip and payroll reports time out in PayFlow Payroll",
+    "category": "Performance",
+    "subcategory": "Timeout",
+    "app": "PayFlow Payroll",
+    "error_codes": ["PERF-504"],
+    "keywords": ["timeout", "report", "payslip", "gateway", "export", "download", "register"],
+    "symptoms": "Generating the payroll register or downloading payslips in PayFlow Payroll fails after about 60 seconds with 'Gateway timeout PERF-504'.",
+    "cause": "Large reports covering a full month or the whole company exceed the 60-second gateway limit when run interactively.",
+    "prerequisites": "User has the Payroll Reports permission in PayFlow Payroll.",
+    "steps": [
+      "Reduce the report range to a single pay period or a single department.",
+      "Use 'Schedule report' instead of 'Run now' so the report runs in the background and is emailed when ready.",
+      "Avoid running large reports between 9 and 10 AM, when payroll processing is busiest.",
+      "Download the finished report from Reports > My Scheduled Reports."
+    ],
+    "escalation": "Escalate to Infrastructure Team if a single-department, single-period report still fails with PERF-504."
+  },
+  {
+    "id": "KB-006",
+    "title": "Order submission times out at checkout in OrderHub",
+    "category": "Performance",
+    "subcategory": "Timeout",
+    "app": "OrderHub",
+    "error_codes": ["PERF-508"],
+    "keywords": ["checkout", "submit", "timeout", "order", "hangs", "duplicate"],
+    "symptoms": "Clicking 'Submit order' in OrderHub hangs and ends with 'Request timed out (PERF-508)'. When the user retries, the order is sometimes created twice.",
+    "cause": "The order service waits for stock reservation; when reservation is slow the request exceeds the 45-second timeout, even though the order may already be saved.",
+    "prerequisites": "Customer reference or order number, and the time of the failed submission.",
+    "steps": [
+      "Do not resubmit immediately; first open Orders > Recent Orders and check whether the order was created.",
+      "If the order exists, continue with it and cancel any duplicate created by a retry.",
+      "If no order exists, wait 2 minutes and submit once more.",
+      "Record the customer reference and time of each PERF-508 occurrence in the ticket."
+    ],
+    "escalation": "Escalate to Infrastructure Team if PERF-508 occurs for more than 3 orders within an hour or affects several users."
+  },
+  {
+    "id": "KB-007",
+    "title": "Nightly payroll calculation job failed in PayFlow Payroll",
+    "category": "Batch Job",
+    "subcategory": "Job failed",
+    "app": "PayFlow Payroll",
+    "error_codes": ["BATCH-210", "BATCH-212"],
+    "keywords": ["batch", "job", "failed", "nightly", "payroll", "calculation", "rerun"],
+    "symptoms": "The overnight PAYCALC job shows status FAILED with BATCH-210 (input file missing) or BATCH-212 (record lock), and payroll figures are not updated the next morning.",
+    "cause": "The timesheet import file did not arrive before the job started (BATCH-210), or a user left a pay run open in edit mode and locked the records (BATCH-212).",
+    "prerequisites": "Batch Monitor access in PayFlow Payroll; confirm today is not a payroll freeze day.",
+    "steps": [
+      "Open Batch Monitor and note the failed job run ID and error code.",
+      "For BATCH-210, check that today's timesheet import file is in the inbound folder; ask the Integration Team to resend it if it is missing.",
+      "For BATCH-212, ask payroll users to close any pay run that is open in edit mode.",
+      "Rerun the PAYCALC job from Batch Monitor using 'Restart from failed step'.",
+      "Confirm the job status shows COMPLETED and spot-check two employee records."
+    ],
+    "escalation": "Escalate to Batch Operations Team if the rerun fails again or the job cannot complete before the 7 AM payroll cut-off."
+  },
+  {
+    "id": "KB-008",
+    "title": "Stock reconciliation job delayed in InvenTrack",
+    "category": "Batch Job",
+    "subcategory": "Job delayed",
+    "app": "InvenTrack",
+    "error_codes": ["BATCH-305"],
+    "keywords": ["delayed", "reconciliation", "queue", "waiting", "stock", "overnight", "refresh"],
+    "symptoms": "Morning stock levels in InvenTrack are not refreshed. Batch Monitor shows the STOCKRECON job WAITING, or RUNNING well past its normal 40 minutes, with BATCH-305 'Upstream dependency not complete'.",
+    "cause": "STOCKRECON waits for the warehouse movement export (WH-EXPORT); if the export runs late, the reconciliation stays queued.",
+    "prerequisites": "Read access to the InvenTrack Batch Monitor.",
+    "steps": [
+      "Check Batch Monitor for the STOCKRECON status and its upstream dependency WH-EXPORT.",
+      "If WH-EXPORT is still running, wait for it to finish; STOCKRECON starts automatically.",
+      "If WH-EXPORT has completed but STOCKRECON is still waiting after 30 minutes, use 'Release hold' on STOCKRECON.",
+      "Tell warehouse users that stock figures will refresh after the job completes, with the expected time."
+    ],
+    "escalation": "Escalate to Batch Operations Team if STOCKRECON has not started by 8 AM or stays WAITING after release."
+  },
+  {
+    "id": "KB-009",
+    "title": "Monthly leave accrual job failed in HR Portal",
+    "category": "Batch Job",
+    "subcategory": "Job failed",
+    "app": "HR Portal",
+    "error_codes": ["BATCH-230"],
+    "keywords": ["leave", "accrual", "balance", "monthly", "job", "failed"],
+    "symptoms": "On the 1st of the month, employees' leave balances in HR Portal are not increased and the LEAVEACCR job shows FAILED with BATCH-230.",
+    "cause": "Employees without a leave policy assignment (often new joiners) make the accrual job stop at the first invalid record.",
+    "prerequisites": "HR Admin role in HR Portal and access to the job log.",
+    "steps": [
+      "Open the LEAVEACCR job log and find the employee IDs listed next to BATCH-230.",
+      "Assign the correct leave policy to those employees in HR Portal > Employee > Leave Policy.",
+      "Rerun LEAVEACCR for the current month from the HR Portal job scheduler.",
+      "Verify the leave balances of two affected employees."
+    ],
+    "escalation": "Escalate to Batch Operations Team if LEAVEACCR fails again and the log lists no invalid employees."
+  },
+  {
+    "id": "KB-010",
+    "title": "Payment gateway API errors when confirming orders in OrderHub",
+    "category": "Interface",
+    "subcategory": "API error",
+    "app": "OrderHub",
+    "error_codes": ["API-502", "API-503"],
+    "keywords": ["payment", "gateway", "api", "card", "confirm", "unavailable"],
+    "symptoms": "Order confirmation in OrderHub fails with 'Payment service error API-502' or 'API-503 Service unavailable', so card payments cannot be completed.",
+    "cause": "The external payment gateway is returning errors or is in a maintenance window, or OrderHub's API credentials for the gateway have expired.",
+    "prerequisites": "Order number and the time of the failed payment.",
+    "steps": [
+      "Check the payment gateway status page for an ongoing incident or maintenance window.",
+      "Retry the payment once after 5 minutes; do not retry repeatedly, to avoid duplicate charges.",
+      "Use 'Save as pending payment' so the order is kept while the gateway recovers.",
+      "Collect the order numbers and timestamps of all failed payments for the Integration Team."
+    ],
+    "escalation": "Escalate to Integration Team if API-502 or API-503 continues for more than 15 minutes with no gateway incident announced."
+  },
+  {
+    "id": "KB-011",
+    "title": "Bank payment file transfer failed from PayFlow Payroll",
+    "category": "Interface",
+    "subcategory": "File transfer failed",
+    "app": "PayFlow Payroll",
+    "error_codes": ["API-550"],
+    "keywords": ["sftp", "bank", "file", "transfer", "upload", "rejected", "salary"],
+    "symptoms": "The salary payment file to the bank shows 'Transfer failed API-550' in PayFlow Payroll, and the bank confirms nothing was received.",
+    "cause": "The SFTP key for the bank connection has expired, or the file name does not follow the bank's naming pattern and was rejected.",
+    "prerequisites": "Payroll Admin role, the pay run ID, and confirmation that the pay run is approved.",
+    "steps": [
+      "Open Interfaces > Outbound Files and note the file name and the API-550 error detail.",
+      "Check that the file name matches the bank pattern PAY_<date>_<runID>.csv and regenerate the file if it does not.",
+      "Run 'Test connection' for the bank SFTP endpoint; if it fails, the key has probably expired.",
+      "Retry the transfer once the connection test succeeds and confirm the bank acknowledgement appears."
+    ],
+    "escalation": "Escalate to Integration Team if the connection test fails, or the bank acknowledgement is missing 30 minutes after a successful transfer."
+  },
+  {
+    "id": "KB-012",
+    "title": "Document upload rejected with API-429 in ClaimDesk",
+    "category": "Interface",
+    "subcategory": "API error",
+    "app": "ClaimDesk",
+    "error_codes": ["API-429"],
+    "keywords": ["upload", "document", "attachment", "limit", "requests", "throttled"],
+    "symptoms": "Uploading claim documents in ClaimDesk fails with 'Too many requests – API-429', especially when attaching many files at once.",
+    "cause": "The document storage API allows each user 20 uploads per minute; bulk uploads or repeated retries go over the limit.",
+    "prerequisites": "Claim number and the files to upload (maximum 10 MB each).",
+    "steps": [
+      "Wait 2 minutes for the rate limit to reset before retrying.",
+      "Upload files in batches of 10 or fewer, or combine scanned pages into one PDF.",
+      "Check that each file is under 10 MB and is a PDF, JPG or PNG.",
+      "Refresh the claim and confirm the attachments appear under Documents."
+    ],
+    "escalation": "Escalate to Integration Team if API-429 appears on the first upload after waiting, or for many users at once."
+  },
+  {
+    "id": "KB-013",
+    "title": "Stock quantity mismatch between InvenTrack and physical count",
+    "category": "Data",
+    "subcategory": "Incorrect data",
+    "app": "InvenTrack",
+    "error_codes": ["DATA-409"],
+    "keywords": ["mismatch", "quantity", "stock", "count", "wrong", "adjustment"],
+    "symptoms": "InvenTrack shows a different on-hand quantity than the physical count, or shows 'Conflicting stock update DATA-409' when saving an adjustment.",
+    "cause": "Two adjustments were posted for the same item at the same time, or a goods receipt was posted twice after a network retry.",
+    "prerequisites": "Item SKU, warehouse, the physical count value and the date of the count.",
+    "steps": [
+      "Open the item's Stock Movements history and look for duplicate receipts or adjustments with the same timestamp.",
+      "Reverse any duplicate movement using 'Reverse movement' with the reason 'Duplicate posting'.",
+      "If DATA-409 appears, reload the item and post the adjustment again so it uses the latest quantity.",
+      "Recheck the on-hand quantity against the physical count."
+    ],
+    "escalation": "Escalate to Data Support Team if the mismatch remains after reversing duplicates, or affects more than 20 items."
+  },
+  {
+    "id": "KB-014",
+    "title": "Claims missing from ClaimDesk search results",
+    "category": "Data",
+    "subcategory": "Missing records",
+    "app": "ClaimDesk",
+    "error_codes": ["DATA-404"],
+    "keywords": ["missing", "claim", "search", "record", "found", "disappeared"],
+    "symptoms": "Claims created earlier do not appear in ClaimDesk search, or opening a claim link shows 'Record not found DATA-404'.",
+    "cause": "The search index refreshes every 15 minutes, and claims transferred to another region are hidden from users outside that region.",
+    "prerequisites": "Claim number, approximate creation date and the user's region.",
+    "steps": [
+      "Wait 15 minutes after the claim was created and search again by the full claim number.",
+      "Clear any region or status filters in the search panel.",
+      "Check the claim's history in Reports > Claim Audit to see whether it was transferred to another region.",
+      "If it was transferred, request access from the owning region or ask them to share the claim."
+    ],
+    "escalation": "Escalate to Data Support Team if the claim is not in Claim Audit either, or many claims from the same day are missing."
+  },
+  {
+    "id": "KB-015",
+    "title": "Employee missing from team list in HR Portal after transfer",
+    "category": "Data",
+    "subcategory": "Missing records",
+    "app": "HR Portal",
+    "error_codes": ["DATA-412"],
+    "keywords": ["employee", "missing", "team", "transfer", "manager", "joiner"],
+    "symptoms": "A manager cannot see a newly transferred or newly joined employee in their HR Portal team list, and opening the profile shows 'Employee record incomplete DATA-412'.",
+    "cause": "The transfer was saved without the new manager ID, or the nightly org sync has not run since the change.",
+    "prerequisites": "Employee ID, the effective date of the transfer and the new manager's name.",
+    "steps": [
+      "If the transfer was entered today, wait until the next morning; the org sync runs nightly.",
+      "In HR Portal > Employee > Job Details, check that 'Reports to' shows the new manager.",
+      "If 'Reports to' is empty, ask HR Operations to correct the transfer record with the right manager ID.",
+      "Ask the manager to refresh My Team after the correction."
+    ],
+    "escalation": "Escalate to Data Support Team if the employee is still missing a day after the record was corrected."
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {"category": "Access", "team": "IAM Team", "subcategories": ["Login failure", "Password reset", "Permission denied"]},
+  {"category": "Performance", "team": "Infrastructure Team", "subcategories": ["Slow response", "Timeout"]},
+  {"category": "Batch Job", "team": "Batch Operations Team", "subcategories": ["Job failed", "Job delayed"]},
+  {"category": "Interface", "team": "Integration Team", "subcategories": ["API error", "File transfer failed"]},
+  {"category": "Data", "team": "Data Support Team", "subcategories": ["Incorrect data", "Missing records"]}
+]

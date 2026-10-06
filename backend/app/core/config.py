@@ -1,0 +1,52 @@
+"""Application settings loaded from backend/.env (plan Section 2).
+
+Import as `from app.core import config` and read `config.MATCH_THRESHOLD` etc.
+Every value has a safe default so the app boots without a .env file.
+"""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = BACKEND_DIR / "data"
+
+load_dotenv(BACKEND_DIR / ".env")
+
+# --- LLM -------------------------------------------------------------------
+GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+# --- Database --------------------------------------------------------------
+DATABASE_URL: str = os.getenv(
+    "DATABASE_URL", "postgresql+psycopg2://postgres:postgres@localhost:5432/ticketdb"
+)
+
+# --- Pipeline tuning -------------------------------------------------------
+MATCH_THRESHOLD: float = float(os.getenv("MATCH_THRESHOLD", "0.35"))
+SPIKE_THRESHOLD: int = int(os.getenv("SPIKE_THRESHOLD", "6"))
+SPIKE_WINDOW_MINUTES: int = int(os.getenv("SPIKE_WINDOW_MINUTES", "30"))
+
+# --- Auth ------------------------------------------------------------------
+JWT_SECRET: str = os.getenv(
+    "JWT_SECRET", "dev-only-insecure-jwt-secret-change-me-0123456789"
+)
+JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
+JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))
+
+# --- Web -------------------------------------------------------------------
+FRONTEND_ORIGIN: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+
+# --- Domain constants (plan Section 4.2) -----------------------------------
+APPS: list[str] = ["HR Portal", "PayFlow Payroll", "OrderHub", "InvenTrack", "ClaimDesk"]
+
+ROLE_USER = "user"
+ROLE_ANALYST = "analyst"
+ROLE_ADMIN = "admin"
+
+STATUS_RESOLVED_AUTO = "RESOLVED_AUTO"
+STATUS_UNDER_EVALUATION = "UNDER_EVALUATION"
+STATUS_RESOLVED_ANALYST = "RESOLVED_ANALYST"
+
+ALERT_OPEN = "OPEN"
+ALERT_TEAM_NOTIFIED = "TEAM_NOTIFIED"

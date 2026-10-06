@@ -1,0 +1,182 @@
+{
+  "evaluated": 10,
+  "category_accuracy": 0.9,
+  "subcategory_accuracy": 0.7,
+  "top1_article_accuracy": 0.875,
+  "top3_article_hit_rate": 1,
+  "no_match_accuracy": 1,
+  "match_decision_accuracy": 0.9,
+  "threshold": 0.35,
+  "results": [
+    {
+      "id": "T-021",
+      "split": "test",
+      "expected_category": "Batch Job",
+      "predicted_category": "Batch Job",
+      "expected_subcategory": "Job failed",
+      "predicted_subcategory": "Job failed",
+      "expected_article": "KB-007",
+      "top3": [
+        "KB-007",
+        "KB-009",
+        "KB-011"
+      ],
+      "top_score": 0.7002,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-022",
+      "split": "test",
+      "expected_category": "Data",
+      "predicted_category": "Data",
+      "expected_subcategory": "Missing records",
+      "predicted_subcategory": "Missing records",
+      "expected_article": "KB-014",
+      "top3": [
+        "KB-014",
+        "KB-015",
+        "KB-012"
+      ],
+      "top_score": 0.6412,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-023",
+      "split": "test",
+      "expected_category": "Data",
+      "predicted_category": "Data",
+      "expected_subcategory": "Missing records",
+      "predicted_subcategory": "Incorrect data",
+      "expected_article": "KB-015",
+      "top3": [
+        "KB-015",
+        "KB-001",
+        "KB-009"
+      ],
+      "top_score": 0.5478,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-024",
+      "split": "test",
+      "expected_category": "Batch Job",
+      "predicted_category": "Batch Job",
+      "expected_subcategory": "Job delayed",
+      "predicted_subcategory": "Job delayed",
+      "expected_article": "KB-008",
+      "top3": [
+        "KB-008",
+        "KB-004",
+        "KB-013"
+      ],
+      "top_score": 0.6032,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-025",
+      "split": "test",
+      "expected_category": "Batch Job",
+      "predicted_category": "Batch Job",
+      "expected_subcategory": "Job failed",
+      "predicted_subcategory": "Job failed",
+      "expected_article": "KB-007",
+      "top3": [
+        "KB-007",
+        "KB-009",
+        "KB-005"
+      ],
+      "top_score": 0.5436,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-026",
+      "split": "test",
+      "expected_category": "Performance",
+      "predicted_category": "Performance",
+      "expected_subcategory": "Timeout",
+      "predicted_subcategory": "Timeout",
+      "expected_article": "KB-005",
+      "top3": [
+        "KB-005",
+        "KB-007",
+        "KB-006"
+      ],
+      "top_score": 0.3682,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-027",
+      "split": "test",
+      "expected_category": "Access",
+      "predicted_category": "Access",
+      "expected_subcategory": "Permission denied",
+      "predicted_subcategory": "Permission denied",
+      "expected_article": "KB-003",
+      "top3": [
+        "KB-003",
+        "KB-001",
+        "KB-002"
+      ],
+      "top_score": 0.3873,
+      "decision": "MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-028",
+      "split": "test",
+      "expected_category": "Access",
+      "predicted_category": "Access",
+      "expected_subcategory": "Login failure",
+      "predicted_subcategory": "Password reset",
+      "expected_article": null,
+      "top3": [
+        "KB-002",
+        "KB-001",
+        "KB-003"
+      ],
+      "top_score": 0.2855,
+      "decision": "NO_MATCH",
+      "correct": true
+    },
+    {
+      "id": "T-029",
+      "split": "holdout",
+      "expected_category": "Batch Job",
+      "predicted_category": "Data",
+      "expected_subcategory": "Job failed",
+      "predicted_subcategory": "Missing records",
+      "expected_article": "KB-007",
+      "top3": [
+        "KB-015",
+        "KB-014",
+        "KB-007"
+      ],
+      "top_score": 0.2063,
+      "decision": "NO_MATCH",
+      "correct": false
+    },
+    {
+      "id": "T-030",
+      "split": "holdout",
+      "expected_category": "Performance",
+      "predicted_category": "Performance",
+      "expected_subcategory": "Slow response",
+      "predicted_subcategory": "Slow response",
+      "expected_article": null,
+      "top3": [
+        "KB-004",
+        "KB-005",
+        "KB-006"
+      ],
+      "top_score": 0.15,
+      "decision": "NO_MATCH",
+      "correct": true
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "T-001",
+    "description": "Since morning I can't log into HR Portal, it keeps saying invalid session AUTH-401",
+    "app": "HR Portal",
+    "error_text": "AUTH-401",
+    "expected_category": "Access",
+    "expected_subcategory": "Login failure",
+    "expected_article": "KB-001",
+    "split": "tuning"
+  },
+  {
+    "id": "T-002",
+    "description": "PayFlow nightly payroll job failed again with BATCH-210, payroll numbers didnt update this morning. whole payroll team is blocked",
+    "app": "PayFlow Payroll",
+    "error_text": "BATCH-210",
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "tuning"
+  },
+  {
+    "id": "T-003",
+    "description": "Tried resetting my ClaimDesk password 3 times, every time the link says expired AUTH-410. need to get in before 2pm",
+    "app": "ClaimDesk",
+    "error_text": "AUTH-410",
+    "expected_category": "Access",
+    "expected_subcategory": "Password reset",
+    "expected_article": "KB-002",
+    "split": "tuning"
+  },
+  {
+    "id": "T-004",
+    "description": "getting AUTH-403 access denied when i open order approvals in OrderHub, it was working last week before i moved teams",
+    "app": "OrderHub",
+    "error_text": "AUTH-403",
+    "expected_category": "Access",
+    "expected_subcategory": "Permission denied",
+    "expected_article": "KB-003",
+    "split": "tuning"
+  },
+  {
+    "id": "T-005",
+    "description": "InvenTrack stock search is super slow, takes almost a minute and then shows PERF-301. whole warehouse team waiting since 9am",
+    "app": "InvenTrack",
+    "error_text": "PERF-301",
+    "expected_category": "Performance",
+    "expected_subcategory": "Slow response",
+    "expected_article": "KB-004",
+    "split": "tuning"
+  },
+  {
+    "id": "T-006",
+    "description": "Payslip download in PayFlow Payroll fails with PERF-504 gateway timeout when I export the monthly register",
+    "app": "PayFlow Payroll",
+    "error_text": "PERF-504",
+    "expected_category": "Performance",
+    "expected_subcategory": "Timeout",
+    "expected_article": "KB-005",
+    "split": "tuning"
+  },
+  {
+    "id": "T-007",
+    "description": "OrderHub payment error API-502 when confirming customer orders, cards are not going through since 10:30. affects all of the sales desk",
+    "app": "OrderHub",
+    "error_text": "API-502",
+    "expected_category": "Interface",
+    "expected_subcategory": "API error",
+    "expected_article": "KB-010",
+    "split": "tuning"
+  },
+  {
+    "id": "T-008",
+    "description": "Bank file transfer from PayFlow Payroll failed with API-550 and the bank says they recieved nothing. salaries are due tomorrow!!",
+    "app": "PayFlow Payroll",
+    "error_text": "API-550",
+    "expected_category": "Interface",
+    "expected_subcategory": "File transfer failed",
+    "expected_article": "KB-011",
+    "split": "tuning"
+  },
+  {
+    "id": "T-009",
+    "description": "InvenTrack shows DATA-409 when I save a stock adjustment, and the qty on hand doesnt match our physical count",
+    "app": "InvenTrack",
+    "error_text": "DATA-409",
+    "expected_category": "Data",
+    "expected_subcategory": "Incorrect data",
+    "expected_article": "KB-013",
+    "split": "tuning"
+  },
+  {
+    "id": "T-010",
+    "description": "PAYCALC job is FAILED in batch monitor with BATCH-212 record lock. PayFlow Payroll figures not updated",
+    "app": "PayFlow Payroll",
+    "error_text": "BATCH-212",
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "tuning"
+  },
+  {
+    "id": "T-011",
+    "description": "the overnight payroll run in PayFlow didnt complete, status just shows failed. finance cant see this months figures",
+    "app": "PayFlow Payroll",
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "tuning"
+  },
+  {
+    "id": "T-012",
+    "description": "When I hit submit on an order in OrderHub it just spins and then errors out, and when I tried again the customer got two orders",
+    "app": "OrderHub",
+    "error_text": null,
+    "expected_category": "Performance",
+    "expected_subcategory": "Timeout",
+    "expected_article": "KB-006",
+    "split": "tuning"
+  },
+  {
+    "id": "T-013",
+    "description": "leave balances didnt go up on the 1st for anyone in my team in HR Portal, looks like the monthly update didnt run properly",
+    "app": "HR Portal",
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-009",
+    "split": "tuning"
+  },
+  {
+    "id": "T-014",
+    "description": "cant attach the scanned documents to a claim in ClaimDesk, it says too many requests when I add around 25 files",
+    "app": "ClaimDesk",
+    "error_text": null,
+    "expected_category": "Interface",
+    "expected_subcategory": "API error",
+    "expected_article": "KB-012",
+    "split": "tuning"
+  },
+  {
+    "id": "T-015",
+    "description": "Payroll calc batch blew up last night on PayFlow Payroll, error BATCH-210 something about the timesheet input not being there. can someone rerun it before cut-off pls",
+    "app": "PayFlow Payroll",
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "tuning"
+  },
+  {
+    "id": "T-016",
+    "description": "new joiner who transferred into my team last week is still not showing under My Team in HR Portal",
+    "app": "HR Portal",
+    "error_text": null,
+    "expected_category": "Data",
+    "expected_subcategory": "Missing records",
+    "expected_article": "KB-015",
+    "split": "tuning"
+  },
+  {
+    "id": "T-017",
+    "description": "stock numbers didnt refresh this morning, the overnight job seems stuck waiting",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job delayed",
+    "expected_article": "KB-008",
+    "split": "tuning"
+  },
+  {
+    "id": "T-018",
+    "description": "a claim i created yesterday has disappeared, search says not found",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Data",
+    "expected_subcategory": "Missing records",
+    "expected_article": "KB-014",
+    "split": "tuning"
+  },
+  {
+    "id": "T-019",
+    "description": "VPN keeps disconnecting every 10-15 min when working from home, have to reconnect each time and lose whatever I was doing",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Performance",
+    "expected_subcategory": "Timeout",
+    "expected_article": null,
+    "split": "tuning"
+  },
+  {
+    "id": "T-020",
+    "description": "ClaimDesk PDF export of the claim summary prints garbled characters instead of customer names that have accents",
+    "app": "ClaimDesk",
+    "error_text": null,
+    "expected_category": "Data",
+    "expected_subcategory": "Incorrect data",
+    "expected_article": null,
+    "split": "tuning"
+  },
+  {
+    "id": "T-021",
+    "description": "BATCH-210 on the PayFlow Payroll nightly job again, input file missing. 3rd time this week",
+    "app": "PayFlow Payroll",
+    "error_text": "BATCH-210",
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "test"
+  },
+  {
+    "id": "T-022",
+    "description": "ClaimDesk: opening claim 88213 gives DATA-404 record not found, it was created this morning",
+    "app": "ClaimDesk",
+    "error_text": "DATA-404",
+    "expected_category": "Data",
+    "expected_subcategory": "Missing records",
+    "expected_article": "KB-014",
+    "split": "test"
+  },
+  {
+    "id": "T-023",
+    "description": "HR Portal shows DATA-412 employee record incomplete when I open my new team member's profile",
+    "app": "HR Portal",
+    "error_text": "DATA-412",
+    "expected_category": "Data",
+    "expected_subcategory": "Missing records",
+    "expected_article": "KB-015",
+    "split": "test"
+  },
+  {
+    "id": "T-024",
+    "description": "InvenTrack STOCKRECON stuck in WAITING with BATCH-305 since 6am, all warehouses still see yesterday's stock",
+    "app": "InvenTrack",
+    "error_text": "BATCH-305",
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job delayed",
+    "expected_article": "KB-008",
+    "split": "test"
+  },
+  {
+    "id": "T-025",
+    "description": "PayFlow Payroll: the payroll calculation batch failed overnight, probably somebody left a pay run open again",
+    "app": "PayFlow Payroll",
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "test"
+  },
+  {
+    "id": "T-026",
+    "description": "trying to pull the full company payroll register out of PayFlow and it just times out after a minute",
+    "app": "PayFlow Payroll",
+    "error_text": null,
+    "expected_category": "Performance",
+    "expected_subcategory": "Timeout",
+    "expected_article": "KB-005",
+    "split": "test"
+  },
+  {
+    "id": "T-027",
+    "description": "i get access denied on the approvals page, can someone give me access",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Access",
+    "expected_subcategory": "Permission denied",
+    "expected_article": "KB-003",
+    "split": "test"
+  },
+  {
+    "id": "T-028",
+    "description": "Outlook keeps asking for my password every few minutes since this morning, even after I type it correctly",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Access",
+    "expected_subcategory": "Login failure",
+    "expected_article": null,
+    "split": "test"
+  },
+  {
+    "id": "T-029",
+    "description": "payroll numbers look off for this month, some people say their overtime is missing. not sure if the payroll run even finished",
+    "app": "PayFlow Payroll",
+    "error_text": null,
+    "expected_category": "Batch Job",
+    "expected_subcategory": "Job failed",
+    "expected_article": "KB-007",
+    "split": "holdout"
+  },
+  {
+    "id": "T-030",
+    "description": "Teams calls keep freezing and screen share lags badly during client demos, other apps seem fine",
+    "app": null,
+    "error_text": null,
+    "expected_category": "Performance",
+    "expected_subcategory": "Slow response",
+    "expected_article": null,
+    "split": "holdout"
+  }
+]
