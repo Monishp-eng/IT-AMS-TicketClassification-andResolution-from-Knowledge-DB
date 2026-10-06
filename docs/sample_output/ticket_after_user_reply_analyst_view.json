@@ -1,0 +1,76 @@
+{
+  "view": "full",
+  "id": "T-0003",
+  "description": "Outlook keeps asking for my password every few minutes since this morning, even after I type it correctly",
+  "app": null,
+  "error_code": null,
+  "status": "UNDER_EVALUATION",
+  "category": "Access",
+  "subcategory": "Login failure",
+  "team": "IAM Team",
+  "missing_info": [
+    "Error code / error message",
+    "Application name",
+    "Number of users affected / business impact"
+  ],
+  "final_reply": null,
+  "steps": [],
+  "evidence": [
+    {
+      "article_id": "KB-002",
+      "title": "Password reset link expired or already used on ClaimDesk",
+      "rank": 1,
+      "r_total": 0.1771,
+      "s_tfidf": 0.1727,
+      "s_keyword": 0.1667,
+      "s_errorcode": 0,
+      "s_category": 0.5,
+      "s_app": 0,
+      "matched_terms": [
+        "password"
+      ]
+    },
+    {
+      "article_id": "KB-001",
+      "title": "Invalid session error on HR Portal login",
+      "rank": 2,
+      "r_total": 0.15,
+      "s_tfidf": 0,
+      "s_keyword": 0,
+      "s_errorcode": 0,
+      "s_category": 1,
+      "s_app": 0,
+      "matched_terms": []
+    },
+    {
+      "article_id": "KB-003",
+      "title": "Access denied (AUTH-403) on order approval screens in OrderHub",
+      "rank": 3,
+      "r_total": 0.075,
+      "s_tfidf": 0,
+      "s_keyword": 0,
+      "s_errorcode": 0,
+      "s_category": 0.5,
+      "s_app": 0,
+      "matched_terms": []
+    }
+  ],
+  "contradiction": null,
+  "top_score": 0.1771,
+  "match_threshold": 0.35,
+  "analyst_question": "Which application shows the password prompt, and does it also happen on other devices?",
+  "asked_by_name": "Demo Analyst One",
+  "asked_at": "2026-10-06T15:09:32.072507+05:30",
+  "user_reply": "It is the Outlook desktop app on my work laptop. Webmail works fine. It started at 9am today and only affects me.",
+  "replied_at": "2026-10-06T15:09:35.340437+05:30",
+  "created_at": "2026-10-06T15:09:27.477572+05:30",
+  "updated_at": "2026-10-06T15:09:42.172317+05:30",
+  "ai_draft": "Suggested draft - not from the knowledge base. Verify before sending.\n\nThank you for letting us know that Outlook keeps prompting for your password every few minutes. A support analyst is reviewing your case.\n\nCould you please provide the following missing information so we can investigate further?\n- The exact error code or error message you see when the prompt appears.\n- The full application name and version (e.g., Outlook for Microsoft 365, Outlook 2019).\n- Whether any other users are experiencing the same issue and the business impact it is having.\n\nIn the meantime, you can try these safe first‑check steps:\n1. Close Outlook completely and then restart it.\n2. Sign out of your Office account within Outlook and sign back in.\n3. Verify that you are connected to the corporate network or VPN.\n4. Note the exact time and any error message that appears when the password prompt shows up.",
+  "draft_is_grounded": false,
+  "classification_confidence": 1,
+  "classification_reason": "Set by Demo Analyst One.",
+  "analyst_feedback": null,
+  "created_by": 1,
+  "created_by_name": "Demo User One",
+  "approved_by": null
+}

@@ -1,6 +1,7 @@
 """Public API of the pipeline module — other modules import ONLY from here.
 
   process_ticket()        full pipeline for one live ticket (saves to DB)
+  reanalyze_ticket()      re-run the pipeline on an existing ticket (user reply / analyst regenerate)
   run_pipeline()          analysis + drafts with NO DB writes (process_ticket, evaluation, tuning)
   rebuild_index()         reload articles from DB into the live retrieval index
   build_seed_index()      separate index over data/articles.json only (evaluation, tuning)
@@ -8,9 +9,13 @@
   team_for()              owning team of a category+subcategory (None if invalid)
   next_article_id()       next free KB-NNN id
   extract_keywords()      top TF-IDF terms of a text, for new KB articles
-  strip_warning_prefix()  remove the analyst-only ⚠️ prefix from a draft
+  strip_warning_prefix()  remove the analyst-only warning prefix from a draft
+  strip_citations()       remove [KB-001 §Steps] citations (user-facing text)
+  cited_article_ids()     KB ids cited in a text, most cited first
 """
 import json
+import re
+from collections import Counter
 from functools import lru_cache
 
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
@@ -18,9 +23,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core import config
-from app.core.models import Article, RetrievalResult, Ticket, User
+from app.core.models import Article, RetrievalResult, Ticket, User, utcnow
 from app.modules.pipeline.classify import classify
 from app.modules.pipeline.draft import (
+    LEGACY_WARNING_PREFIXES,
     NO_RELIABLE_MATCH,
     WARNING_PREFIX,
     format_grounded_reply,
@@ -89,9 +95,24 @@ def extract_keywords(text: str, top_n: int = 6) -> list[str]:
 
 def strip_warning_prefix(text: str) -> str:
     text = (text or "").strip()
-    if text.startswith(WARNING_PREFIX):
-        text = text[len(WARNING_PREFIX):].strip()
+    for prefix in (WARNING_PREFIX, *LEGACY_WARNING_PREFIXES):
+        if text.startswith(prefix):
+            return text[len(prefix):].strip()
     return text
+
+
+# A step citation as written by format_grounded_reply(): " [KB-001 §Steps]"
+_CITATION_RE = re.compile(r"[ \t]*\[(KB-\d{3,})\s*§\s*[A-Za-z]+\]")
+
+
+def strip_citations(text: str | None) -> str | None:
+    """User-facing copy of a reply: KB ids and §sections removed."""
+    return _CITATION_RE.sub("", text) if text else text
+
+
+def cited_article_ids(text: str | None) -> list[str]:
+    """KB ids cited in `text`, most cited first (ties keep first-cited order)."""
+    return [kb for kb, _ in Counter(_CITATION_RE.findall(text or "")).most_common()]
 
 
 def run_pipeline(
@@ -157,39 +178,27 @@ def _next_ticket_id(db: Session) -> str:
     return f"T-{number:04d}"
 
 
-def process_ticket(db: Session, body, user: User) -> Ticket:
-    """Run the full pipeline for one new ticket and persist it (plan Section 6.9).
+def _apply_analysis(ticket: Ticket, result: dict) -> None:
+    """Copy a run_pipeline() result onto the ticket: classification, evidence, missing info, draft.
 
-    Args:
-        body: any object with description, app, error_text (e.g. tickets' TicketCreate).
-        user: the token user — created_by always comes from here, never the body.
+    Leaves status and final_reply to the caller. Replaces the ticket's retrieval_results rows.
     """
-    # Groq calls happen first: if they fail, nothing is written.
-    result = run_pipeline(body.description, body.app, body.error_text)
     norm, cls, draft = result["norm"], result["classification"], result["draft"]
     grounded = draft["grounded"]
-
-    ticket = Ticket(
-        id=_next_ticket_id(db),
-        created_by=user.id,
-        description=body.description,
-        app=norm["app"],
-        error_code=norm["error_code"],
-        normalized_text=norm["text"],
-        category=cls["category"],
-        subcategory=cls["subcategory"],
-        team=cls["team"],
-        classification_confidence=cls["confidence"],
-        classification_reason=cls["reason"],
-        missing_info=result["missing_info"],
-        status=result["status"],
-        top_score=result["top_score"],
-        ai_draft=draft["text"],
-        draft_is_grounded=grounded,
-        draft_steps=draft["steps"] if grounded else [],
-        contradiction=draft.get("contradiction") if grounded else None,
-        final_reply=draft["text"] if grounded else None,
-    )
+    ticket.app = norm["app"]
+    ticket.error_code = norm["error_code"]
+    ticket.normalized_text = norm["text"]
+    ticket.category = cls["category"]
+    ticket.subcategory = cls["subcategory"]
+    ticket.team = cls["team"]
+    ticket.classification_confidence = cls["confidence"]
+    ticket.classification_reason = cls["reason"]
+    ticket.missing_info = result["missing_info"]
+    ticket.top_score = result["top_score"]
+    ticket.ai_draft = draft["text"]
+    ticket.draft_is_grounded = grounded
+    ticket.draft_steps = draft["steps"] if grounded else []
+    ticket.contradiction = draft.get("contradiction") if grounded else None
     ticket.retrieval_results = [
         RetrievalResult(
             article_id=r["article_id"],
@@ -204,9 +213,53 @@ def process_ticket(db: Session, body, user: User) -> Ticket:
         )
         for rank, r in enumerate(result["results"], 1)
     ]
+
+
+def process_ticket(db: Session, body, user: User) -> Ticket:
+    """Run the full pipeline for one new ticket and persist it (plan Section 6.9).
+
+    Args:
+        body: any object with description, app, error_text (e.g. tickets' TicketCreate).
+        user: the token user — created_by always comes from here, never the body.
+    """
+    # Groq calls happen first: if they fail, nothing is written.
+    result = run_pipeline(body.description, body.app, body.error_text)
+
+    ticket = Ticket(id=_next_ticket_id(db), created_by=user.id, description=body.description)
+    _apply_analysis(ticket, result)
+    ticket.status = result["status"]
+    ticket.final_reply = result["draft"]["text"] if result["draft"]["grounded"] else None
     db.add(ticket)
     db.flush()
     check_spike(db, ticket)
+    db.commit()
+    db.refresh(ticket)
+    return ticket
+
+
+def analysis_text(ticket: Ticket) -> str:
+    """The text the pipeline sees: the description plus the user's answer, if any."""
+    if ticket.user_reply:
+        return f"{ticket.description}\n\nAdditional details: {ticket.user_reply}"
+    return ticket.description
+
+
+def reanalyze_ticket(db: Session, ticket: Ticket, classification: dict | None = None) -> Ticket:
+    """Re-run the pipeline on an existing ticket and store a fresh draft for the analyst.
+
+    Used after the user answers the analyst's question (new classification) and for
+    "Regenerate draft" (classification = the analyst's category/subcategory, no Groq call #1).
+    Never sends anything: a grounded draft is stored for the analyst to approve, and the
+    ticket goes back to UNDER_EVALUATION with final_reply still empty.
+    Raises GroqError before anything is changed on the ticket.
+    """
+    result = run_pipeline(
+        analysis_text(ticket), ticket.app, ticket.error_code, classification=classification
+    )
+    _apply_analysis(ticket, result)
+    ticket.status = config.STATUS_UNDER_EVALUATION
+    ticket.final_reply = None
+    ticket.updated_at = utcnow()
     db.commit()
     db.refresh(ticket)
     return ticket

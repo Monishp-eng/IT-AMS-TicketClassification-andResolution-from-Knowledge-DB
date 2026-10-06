@@ -7,7 +7,8 @@ from app.modules.pipeline.groq_client import chat_json
 PROMPT_VERSION = "v1"
 
 # Stored in ai_draft for no-match tickets. Shown to the analyst only, never to the user.
-WARNING_PREFIX = "⚠️ AI-suggested — not from Knowledge Base. Verify before sending."
+WARNING_PREFIX = "Suggested draft - not from the knowledge base. Verify before sending."
+LEGACY_WARNING_PREFIXES = ("⚠️ AI-suggested — not from Knowledge Base. Verify before sending.",)
 NO_RELIABLE_MATCH = "NO_RELIABLE_MATCH"
 SECTIONS = ("Steps", "Prerequisites", "Escalation")
 

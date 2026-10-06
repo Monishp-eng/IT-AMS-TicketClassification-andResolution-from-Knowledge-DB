@@ -1,61 +1,24 @@
 {
+  "view": "user",
   "id": "T-0003",
   "description": "Outlook keeps asking for my password every few minutes since this morning, even after I type it correctly",
   "app": null,
   "error_code": null,
   "status": "UNDER_EVALUATION",
   "category": "Access",
-  "subcategory": "Login failure",
+  "subcategory": "Password reset",
   "team": "IAM Team",
   "missing_info": [
     "Error code / error message",
     "Application name",
     "Number of users affected / business impact"
   ],
-  "final_reply": null,
-  "steps": [],
-  "evidence": [
-    {
-      "article_id": "KB-002",
-      "title": "Password reset link expired or already used on ClaimDesk",
-      "rank": 1,
-      "r_total": 0.2105,
-      "s_tfidf": 0.2681,
-      "s_keyword": 0.1667,
-      "s_errorcode": 0,
-      "s_category": 0.5,
-      "s_app": 0,
-      "matched_terms": [
-        "password"
-      ]
-    },
-    {
-      "article_id": "KB-001",
-      "title": "Invalid session error on HR Portal login",
-      "rank": 2,
-      "r_total": 0.15,
-      "s_tfidf": 0,
-      "s_keyword": 0,
-      "s_errorcode": 0,
-      "s_category": 1,
-      "s_app": 0,
-      "matched_terms": []
-    },
-    {
-      "article_id": "KB-003",
-      "title": "Access denied (AUTH-403) on order approval screens in OrderHub",
-      "rank": 3,
-      "r_total": 0.075,
-      "s_tfidf": 0,
-      "s_keyword": 0,
-      "s_errorcode": 0,
-      "s_category": 0.5,
-      "s_app": 0,
-      "matched_terms": []
-    }
-  ],
-  "contradiction": null,
-  "top_score": 0.2105,
-  "match_threshold": 0.35,
-  "created_at": "2026-10-06T14:29:46.841837+05:30"
+  "resolution": null,
+  "kb_article_title": null,
+  "analyst_question": null,
+  "asked_at": null,
+  "user_reply": null,
+  "replied_at": null,
+  "created_at": "2026-10-06T15:09:27.477572+05:30",
+  "updated_at": "2026-10-06T15:09:27.477584+05:30"
 }

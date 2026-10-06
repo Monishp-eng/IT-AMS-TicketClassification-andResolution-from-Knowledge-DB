@@ -6,7 +6,12 @@ from app.core.db import get_db
 from app.core.models import User
 from app.core.security import require_role
 from app.modules.analyst import service
-from app.modules.analyst.schemas import AnalystTicketView, ApproveRequest
+from app.modules.analyst.schemas import (
+    AnalystTicketView,
+    ApproveRequest,
+    AskRequest,
+    RegenerateRequest,
+)
 
 router = APIRouter(tags=["analyst"])
 
@@ -26,3 +31,23 @@ def approve_ticket(
     db: Session = Depends(get_db),
 ):
     return service.approve(db, ticket_id, payload, analyst)
+
+
+@router.post("/{ticket_id}/ask", response_model=AnalystTicketView)
+def ask_user(
+    ticket_id: str,
+    payload: AskRequest,
+    analyst: User = Depends(analyst_or_admin),
+    db: Session = Depends(get_db),
+):
+    return service.ask(db, ticket_id, payload, analyst)
+
+
+@router.post("/{ticket_id}/regenerate", response_model=AnalystTicketView)
+def regenerate_draft(
+    ticket_id: str,
+    payload: RegenerateRequest,
+    analyst: User = Depends(analyst_or_admin),
+    db: Session = Depends(get_db),
+):
+    return service.regenerate(db, ticket_id, payload, analyst)

@@ -76,7 +76,11 @@ Category: <category> / <subcategory>
 Missing information:
 - <each missing_info item>
 ```
-**Why / changes:** v1. The model is told up front that an analyst will review the reply and that nothing in the KB matched, so it stays generic and safe. It also asks the user for the missing information that the rule-based detector found. Code stores the reply with the prefix `⚠️ AI-suggested — not from Knowledge Base. Verify before sending.`, which only the analyst sees.
+**Why / changes:** v1. The model is told up front that an analyst will review the reply and that nothing in the KB matched, so it stays generic and safe. It also asks the user for the missing information that the rule-based detector found. Code stores the reply with a warning prefix that only the analyst sees: originally `⚠️ AI-suggested — not from Knowledge Base. Verify before sending.`, now `Suggested draft - not from the knowledge base. Verify before sending.` (the emoji was removed in the UI-polish iteration; `strip_warning_prefix()` still accepts the old prefix).
+
+**Re-use (clarifying-question loop):** the prompt text is unchanged. After the user answers the analyst's question, the same two prompts run on `description + "
+
+Additional details: " + answer`. **Regenerate draft** re-runs them with the analyst's category/subcategory in place of Groq call #1.
 
 ## 4. Synthetic data generation prompts
 
@@ -126,10 +130,12 @@ The app was built with **Claude Code** (Claude Opus 5.5) in phases. Each prompt 
 | 5 | Interface notes | Source badge per article origin, approver name in escalations, split column, threshold read from API instead of hard-coded | | `npm run build` |
 | 6 | Phase 5: UI | "Build UserView, AnalystView and the Admin tabs per §8 and the TODO specs. Clean, professional support-desk look, plain CSS, readable on a projector." | Loading spinners, empty states, readable 502 message, 5 s auto-refresh that never overwrites analyst edits | Playwright walk of the full §11 demo: **32/32 checks** |
 | 7 | Phase 8: deliverables | "Switch to PostgreSQL and produce every hackathon deliverable": screenshots, sample output, architecture + diagrams, user manual, README, this file, presentation | Only `DATABASE_URL` may change in `.env`; secrets never printed | pytest, build, browser demo on Postgres |
+| 8 | UI polish, role-based views, clarifying question | "Four changes: (1) restyle the frontend like an enterprise service desk (neutral palette, one accent, system font, 8px grid, no emojis or 'AI magic' wording, tables for lists); (2) login page without any credential hints; (3) RAG scores visible to analyst/admin only, enforced in the backend with a separate `UserTicketView`, plus a test; (4) analyst chooses either ONE clarifying question (`AWAITING_USER` → user replies on the same ticket → pipeline re-runs, grounded draft never auto-sent) or regenerate + approve." | Hidden fields enforced server-side, not just in the UI; one question per ticket (2nd → 400); owner-only answers; same ticket number throughout | 40 pytest tests (3 new API tests on SQLite with fake LLM); Playwright walk on PostgreSQL with live Groq: **25/25 checks** |
 
 **What changed between prompt iterations (and why)**
 - **Model:** the plan's `llama-3.3-70b-versatile` returned `model_not_found` for our key, which the live smoke test caught. We switched to `openai/gpt-oss-120b` via `GROQ_MODEL`. The prompts did not need changes.
 - **Threshold:** the plan's default 0.45 was tuned to **0.35** on the tuning split. On ties we pick the higher threshold, because a wrong auto-answer costs more than an extra analyst review.
+- **User view:** the first UI showed users the evidence heatmap and `KB-xxx §Steps` chips. We moved those to the analyst/admin views. Users now get plain steps and a single "Based on knowledge article: <title>" line, and the API no longer sends them scores at all.
 - **Grounding guard:** code drops any cited step whose source is not one of the provided articles. If no cited step remains, the ticket is treated as `NO_RELIABLE_MATCH` instead of sending an uncited answer.
 
 ## 6. AI usage across the SDLC
@@ -140,7 +146,7 @@ The app was built with **Claude Code** (Claude Opus 5.5) in phases. Each prompt 
 | **Data generation** | Claude generated the 15 KB articles and 30 labeled tickets (clear / paraphrased / vague / no-match mix, spike set, splits) from the §4 prompt above. | Validated by a script (counts, splits, unique ids and error codes, label consistency), plus a reference scorer that checked the data separates match from no-match **before** any pipeline code existed. |
 | **Coding** | Claude Code built each module phase by phase from the plan: skeleton with typed stubs, pipeline, services, UI. | Every phase ended with tests and a live smoke test whose results were reported; the agent had to say exactly which files it changed and why. |
 | **Runtime (in the product)** | Groq LLM does two jobs: **classification** (category, subcategory, confidence, reason) and **drafting** (a reply grounded in KB articles, with citations and a contradiction check; or a suggested reply for the analyst). | Retrieval and the match decision are deterministic (TF-IDF + rules), and the LLM never decides alone. Drafts are only sent if every step cites a provided article. Unverified drafts go to an **analyst** and are never shown to users. |
-| **Testing** | AI wrote the pytest suite (37 tests, none call the LLM), the live API smoke tests, and a Playwright script that walks the demo in a real browser. | Tests run with the API key blanked to prove no LLM calls happen. Accuracy is reported only on unseen test + holdout tickets, and the threshold was tuned on a separate split. |
+| **Testing** | AI wrote the pytest suite (40 tests, none call the LLM; API tests replace the two Groq calls with fakes), the live API smoke tests, and a Playwright script that walks the demo in a real browser. | Tests run with the API key blanked to prove no LLM calls happen. Accuracy is reported only on unseen test + holdout tickets, and the threshold was tuned on a separate split. |
 | **Documentation** | AI drafted the architecture doc, rendered and validated the Mermaid diagrams, captured screenshots, and wrote the user manual, README and presentation. | The team reviewed the docs for accuracy; numbers in the docs come from actual runs (`docs/sample_output/`). |
 
 **Lessons learned**

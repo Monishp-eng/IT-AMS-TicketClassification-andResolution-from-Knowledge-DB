@@ -46,10 +46,13 @@ def test_weights_sum_to_one():
     assert abs(sum(WEIGHTS.values()) - 1.0) < 1e-9
 
 
-def test_user_ticket_view_never_exposes_ai_draft():
+def test_user_ticket_view_never_exposes_ai_draft_or_scores():
     from app.modules.analyst.schemas import AnalystTicketView
-    from app.modules.tickets.schemas import TicketView
+    from app.modules.tickets.schemas import TicketView, UserTicketView
 
+    hidden = {"ai_draft", "evidence", "top_score", "contradiction", "steps",
+              "classification_confidence", "classification_reason", "match_threshold"}
+    assert not hidden & set(UserTicketView.model_fields)
     assert "ai_draft" not in TicketView.model_fields
     assert "ai_draft" in AnalystTicketView.model_fields
 

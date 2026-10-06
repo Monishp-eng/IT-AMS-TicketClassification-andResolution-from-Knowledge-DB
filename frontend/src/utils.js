@@ -14,14 +14,6 @@ export function formatTime(value) {
   return sameDay ? `Today ${time}` : `${d.toLocaleDateString([], { day: "numeric", month: "short" })} ${time}`;
 }
 
-/** Grounded final_reply is "reply\n\n1. step [KB-001 §Steps]\n2. …" — return just the reply part. */
-export function replyIntro(finalReply) {
-  if (!finalReply) return "";
-  const lines = finalReply.split("\n");
-  const firstStep = lines.findIndex((l) => /^\s*1[.)]\s/.test(l));
-  return (firstStep === -1 ? lines : lines.slice(0, firstStep)).join("\n").trim();
-}
-
 export const pct = (v) => `${Math.round((v ?? 0) * 100)}%`;
 
 export function readStorage(key, fallback) {

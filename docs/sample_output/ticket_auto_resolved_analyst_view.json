@@ -1,4 +1,5 @@
 {
+  "view": "full",
   "id": "T-0001",
   "description": "Since morning I can't log into HR Portal, it keeps saying invalid session AUTH-401. The whole team is blocked.",
   "app": "HR Portal",
@@ -8,7 +9,7 @@
   "subcategory": "Login failure",
   "team": "IAM Team",
   "missing_info": [],
-  "final_reply": "Sorry to hear you're blocked; let's try a few quick fixes to restore your session.\n\n1. Sign out of all HR Portal browser tabs. [KB-001 §Steps]\n2. Clear browser cookies and cached files for the HR Portal site. [KB-001 §Steps]\n3. Close and reopen the browser, then sign in again through the SSO page. [KB-001 §Steps]\n4. If the error persists, try a private/incognito window to rule out browser extensions. [KB-001 §Steps]",
+  "final_reply": "Sorry to hear you're blocked; let's try a few quick fixes.\n\n1. Sign out of all HR Portal browser tabs. [KB-001 §Steps]\n2. Clear browser cookies and cached files for the HR Portal site. [KB-001 §Steps]\n3. Close and reopen the browser, then sign in again through the SSO page. [KB-001 §Steps]\n4. If the error persists, try a private/incognito window to rule out browser extensions. [KB-001 §Steps]",
   "steps": [
     {
       "text": "Sign out of all HR Portal browser tabs.",
@@ -74,5 +75,11 @@
   "contradiction": null,
   "top_score": 0.6807,
   "match_threshold": 0.35,
-  "created_at": "2026-10-06T14:29:38.738219+05:30"
+  "analyst_question": null,
+  "asked_by_name": null,
+  "asked_at": null,
+  "user_reply": null,
+  "replied_at": null,
+  "created_at": "2026-10-06T15:09:18.052235+05:30",
+  "updated_at": "2026-10-06T15:09:18.052246+05:30"
 }

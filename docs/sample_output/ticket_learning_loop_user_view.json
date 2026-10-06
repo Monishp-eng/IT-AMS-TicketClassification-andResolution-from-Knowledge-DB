@@ -1,0 +1,24 @@
+{
+  "view": "user",
+  "id": "T-0004",
+  "description": "Outlook is prompting me for my password over and over since this morning",
+  "app": null,
+  "error_code": null,
+  "status": "RESOLVED_AUTO",
+  "category": "Access",
+  "subcategory": "Login failure",
+  "team": "IAM Team",
+  "missing_info": [
+    "Error code / error message",
+    "Application name",
+    "Number of users affected / business impact"
+  ],
+  "resolution": "I’m sorry you’re seeing repeated password prompts in Outlook; let’s get that fixed.\n\n1. Outlook keeps asking for your password because of an old saved credential.\n2. Close Outlook completely.\n3. Open Windows Credential Manager and remove saved entries that mention Outlook or Office.\n4. Reopen Outlook and sign in once with your work account.\n5. If the prompts continue, restart the laptop while connected to the office network or VPN.",
+  "kb_article_title": "Outlook keeps asking for password",
+  "analyst_question": null,
+  "asked_at": null,
+  "user_reply": null,
+  "replied_at": null,
+  "created_at": "2026-10-06T15:09:47.646516+05:30",
+  "updated_at": "2026-10-06T15:09:47.646528+05:30"
+}

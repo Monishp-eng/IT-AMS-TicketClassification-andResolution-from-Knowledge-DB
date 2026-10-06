@@ -4,7 +4,7 @@
 
 Users raise IT tickets in plain language. The assistant classifies each ticket, finds the best knowledge-base (KB) articles with a **hybrid RAG score**, and either:
 - **auto-resolves** it with an answer in which every step cites its KB source, or
-- routes it to a **support analyst**, who reviews an AI-suggested draft, approves it, and can save it as a new KB article so similar tickets are auto-resolved next time.
+- routes it to a **support analyst**, who can ask the user one clarifying question on the same ticket, regenerate the suggested draft, approve it, and save it as a new KB article so similar tickets are auto-resolved next time.
 
 Admins get **spike alerts** when many same-type tickets arrive at once, and an **evaluation dashboard** that measures accuracy on unseen tickets.
 
@@ -17,24 +17,25 @@ Admins get **spike alerts** when many same-type tickets arrive at once, and an *
 | Classification | Groq LLM picks a category and subcategory from a closed list (5 × 11) and maps them to the owning team, with a confidence and a one-sentence reason. Off-list answers fall back to a keyword match. |
 | Hybrid retrieval | TF-IDF similarity + keyword overlap + error code + category + application, combined into one weighted score per article (top 3 kept) |
 | Grounded answers | Answers use **only** the top-3 articles. A step citing anything else is dropped, and if no cited step remains the ticket goes to an analyst |
-| Analyst workflow | Queue of unmatched tickets with an editable AI draft, classification override, feedback and **Approve & Send**; the admin gets a copy with the team |
-| Role-based access | JWT login (bcrypt passwords). User, analyst and admin each see only their view; the API enforces 401/403; users see only their own tickets |
+| Analyst workflow | Review queue (table) of unmatched tickets. For each one the analyst either **asks the user one question** (status `AWAITING_USER`; the user's answer re-runs the pipeline and the ticket returns to the top of the queue) or **resolves** it: regenerate the draft for the chosen category, edit, **Approve & send**. The admin gets a copy with the team |
+| Role-based access | JWT login (bcrypt passwords). User, analyst and admin each see only their view; the API enforces 401/403; users see only their own tickets. For role `user` the API returns a separate `UserTicketView`: **no scores, evidence, matched terms, confidence, contradiction, KB ids or drafts** |
 | Resilience | Groq failures return a readable **HTTP 502** ("AI service unavailable"), never a crash, and nothing is half-saved |
 
 ### Unique features
 | Feature | Why it matters |
 |---|---|
-| 🔥 **Evidence heatmap** | "Why this answer?" shows the top 3 articles, all 5 score components as bars, the matched terms, and the threshold line with pass/fail, so every decision can be explained |
-| 🧬 **Resolution lineage** | Every step carries a source chip such as `KB-001 §Steps`, so users and auditors can trace each instruction back to the KB |
-| 🕵️ **Missing-information detective** | Rule-based checks tell the user what to add (error code, app, when it started, impact, detail), which speeds up analyst handling |
-| ⚖️ **Contradiction detection** | If two retrieved articles give conflicting instructions, the user sees an amber "sources disagree" warning |
-| 🚨 **Spike alerts** | 6+ tickets of the same type within 30 minutes trigger an OPEN alert for the admin ("something may be broken"), with a **Mark team notified** button |
-| 🔁 **Learning loop** | An analyst's approved reply can be saved as a KB article; the index rebuilds instantly and the next similar ticket is auto-resolved from it |
+| **Evidence heatmap** (analyst/admin) | The top 3 articles, all 5 score components as bars, the matched terms, and the threshold line with pass/fail, so every decision can be explained |
+| **Resolution lineage** | Every grounded step cites `KB-001 §Steps` for analysts; users get the same steps in plain form plus one line, *"Based on knowledge article: <title>"* |
+| **Missing-information detective** | Rule-based checks tell the user what to add (error code, app, when it started, impact, detail), which speeds up analyst handling |
+| **Contradiction detection** | If two retrieved articles give conflicting instructions, the analyst sees a "sources disagree" notice |
+| **Spike alerts** | 6+ tickets of the same type within 30 minutes trigger an OPEN alert for the admin ("something may be broken"), with a **Mark team notified** button |
+| **Clarifying-question loop** | One analyst question per ticket; the user answers on the same ticket number, the pipeline re-runs on description + answer, and a grounded draft is prepared for approval (never auto-sent) |
+| **Learning loop** | An analyst's approved reply can be saved as a KB article; the index rebuilds instantly and the next similar ticket is auto-resolved from it |
 
 ## Stack
 | Layer | Tech |
 |---|---|
-| Frontend | React 19 (Vite), Axios, plain CSS (no UI library) |
+| Frontend | React 19 (Vite), Axios, plain CSS (no UI library); neutral service-desk styling, system fonts, no emojis |
 | Backend | Python 3.11+, FastAPI, Uvicorn |
 | Database | PostgreSQL + SQLAlchemy 2.0 |
 | LLM | Groq `openai/gpt-oss-120b` (set via `GROQ_MODEL`), temperature 0, JSON mode |
@@ -82,7 +83,7 @@ npm run dev                                       # http://localhost:5173
 
 ### Useful commands (from `backend/`)
 ```bash
-pytest                                    # 37 tests, no AI calls
+pytest                                    # 40 tests, no AI calls
 python scripts/validate_data.py           # check the synthetic data
 python -m app.modules.evaluation.tune     # threshold tuning on the tuning split (cached)
 ```
@@ -96,6 +97,7 @@ psql -U postgres -c "CREATE DATABASE ticketdb;"
 uvicorn app.main:app --reload --port 8000     # recreates tables, seeds users + articles
 ```
 Users also need to log in again in the browser, since their old ids no longer exist.
+A database created before the clarifying-question feature lacks five `tickets` columns (`analyst_question`, `asked_by`, `asked_at`, `user_reply`, `replied_at`); `create_all` never alters existing tables, so reset it once.
 
 ## Demo accounts
 | username | password | role |
@@ -105,7 +107,7 @@ Users also need to log in again in the browser, since their old ids no longer ex
 | analyst1 | analyst123 | analyst |
 | admin1 | admin123 | admin |
 
-These are fictional demo credentials for the prototype only. The step-by-step demo script is in the [User Manual](docs/USER_MANUAL.md#6-demo-script-3-minutes).
+These are fictional demo credentials for the prototype only. They are documented here and in the user manual only; the sign-in page shows no hints. The step-by-step demo script is in the [User Manual](docs/USER_MANUAL.md#6-demo-script-3-minutes).
 
 ## Evaluation results
 
@@ -123,13 +125,14 @@ Synthetic dataset: 15 KB articles and 30 labeled tickets, split into **20 tuning
 The single miss is the deliberately ambiguous holdout ticket T-029 ("payroll numbers look off… not sure if the run even finished"). It was classified as a data problem and safely routed to an analyst.
 
 ## Tests
-- **`pytest`: 37 tests pass with no AI calls.** They also pass with `GROQ_API_KEY` blanked. They cover:
+- **`pytest`: 40 tests pass with no AI calls.** The API tests run the real app on a throwaway SQLite database with the two Groq calls replaced by fakes, and `GROQ_API_KEY` is blanked. They cover:
   - data integrity (counts, splits, labels, unique ids and error codes);
   - normalization and missing-info rules;
   - retrieval (every clear ticket ranks its article in the top 3, every no-match ticket scores below the threshold);
-  - that the user ticket view never exposes the AI draft;
+  - that a ticket fetched as `user1` contains none of the hidden fields (evidence, scores, matched terms, confidence/reason, contradiction, draft, KB ids);
+  - the ask → answer → re-analysis → regenerate → approve flow (one question per ticket, owner-only answers, queue ordering);
   - the match-decision rule.
-- **End-to-end:** the full demo script was walked in a real browser (Playwright, 32/32 checks), and screenshots are in [docs/screenshots](docs/screenshots).
+- **End-to-end:** the full demo script, including the clarifying question, was walked in a real browser on PostgreSQL with live Groq calls (Playwright, 25/25 checks). Screenshots are in [docs/screenshots](docs/screenshots).
 
 ## Deliverables
 | Deliverable | Where |

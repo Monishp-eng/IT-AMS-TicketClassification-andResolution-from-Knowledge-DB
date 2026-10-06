@@ -1,5 +1,5 @@
-// AdminView — plan Section 8: Spike Alerts, Escalations, Knowledge Base, Evaluation.
-import { useState } from "react";
+// AdminView: Spike alerts, Escalations, Knowledge base, Evaluation.
+import { Fragment, useState } from "react";
 import {
   createArticle,
   getAlerts,
@@ -14,7 +14,7 @@ import { APPS, CATEGORIES, REFRESH_MS, subcategoriesFor } from "../constants";
 import usePolling from "../hooks/usePolling";
 import { formatTime, pct } from "../utils";
 
-// ---------------------------------------------------------------- Spike Alerts
+// ---------------------------------------------------------------- Spike alerts
 function AlertsTab({ alerts, error, loading, reload, setAlerts, showToast }) {
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -33,48 +33,51 @@ function AlertsTab({ alerts, error, loading, reload, setAlerts, showToast }) {
     }
   }
 
-  if (loading && !alerts) return <Spinner label="Loading alerts…" />;
+  if (loading && !alerts) return <Spinner label="Loading…" />;
   return (
     <>
+      <p className="muted tab-intro">An alert opens when 6 or more tickets of the same category and subcategory arrive within 30 minutes.</p>
       {(error || actionError) && <ErrorMessage error={actionError || error} onRetry={reload} />}
       {alerts?.length ? (
-        <div className="alert-grid">
-          {alerts.map((a) => {
-            const open = a.status === "OPEN";
-            return (
-              <article key={a.id} className={`spike-card ${open ? "spike-open" : "spike-done"}`}>
-                <header className="spike-head">
-                  <span className={`badge ${open ? "badge-red" : "badge-gray"}`}>
-                    {open ? "OPEN" : "TEAM NOTIFIED"}
-                  </span>
-                  <span className="muted small">{formatTime(a.created_at)}</span>
-                </header>
-                <div className="spike-title">
-                  {open && "🚨 "}
-                  {a.category} / {a.subcategory}
-                </div>
-                <div className="spike-count">
-                  <strong>{a.ticket_count}</strong> tickets in 30 min — something may be broken
-                </div>
-                <div className="small">Owning team: <strong>{a.team}</strong></div>
-                <div className="chips">
-                  {a.ticket_ids.map((id) => (
-                    <span className="chip" key={id}>{id}</span>
-                  ))}
-                </div>
-                {open && (
-                  <button className="btn btn-danger" onClick={() => notify(a)} disabled={busyId === a.id}>
-                    {busyId === a.id ? <Spinner label="Notifying…" size="sm" /> : `Mark ${a.team} notified`}
-                  </button>
-                )}
-              </article>
-            );
-          })}
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Category</th>
+                <th>Owning team</th>
+                <th className="num">Tickets</th>
+                <th>Ticket IDs</th>
+                <th>Raised</th>
+                <th aria-label="Action" />
+              </tr>
+            </thead>
+            <tbody>
+              {alerts.map((a) => {
+                const open = a.status === "OPEN";
+                return (
+                  <tr key={a.id} className={open ? "spike-open" : "spike-done"}>
+                    <td><span className={`pill ${open ? "pill-danger" : "pill-neutral"}`}>{open ? "Open" : "Team notified"}</span></td>
+                    <td>{a.category}<div className="muted">{a.subcategory}</div></td>
+                    <td>{a.team}</td>
+                    <td className="num">{a.ticket_count}</td>
+                    <td className="ids">{a.ticket_ids.map((id) => <span className="tag mono" key={id}>{id}</span>)}</td>
+                    <td className="nowrap">{formatTime(a.created_at)}</td>
+                    <td className="nowrap">
+                      {open && (
+                        <button className="btn btn-primary btn-sm" onClick={() => notify(a)} disabled={busyId === a.id}>
+                          {busyId === a.id ? <Spinner label="Saving…" /> : `Mark ${a.team} notified`}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       ) : (
-        <EmptyState icon="✅" title="No spike alerts">
-          An alert appears when 6+ tickets of the same type arrive within 30 minutes.
-        </EmptyState>
+        <EmptyState title="No spike alerts" />
       )}
     </>
   );
@@ -83,9 +86,10 @@ function AlertsTab({ alerts, error, loading, reload, setAlerts, showToast }) {
 // ---------------------------------------------------------------- Escalations
 function EscalationsTab() {
   const { data, error, loading, reload } = usePolling(getEscalations, REFRESH_MS);
-  if (loading && !data) return <Spinner label="Loading escalations…" />;
+  if (loading && !data) return <Spinner label="Loading…" />;
   return (
     <>
+      <p className="muted tab-intro">Tickets resolved by an analyst, copied here with the owning team.</p>
       {error && <ErrorMessage error={error} onRetry={reload} />}
       {data?.length ? (
         <div className="table-wrap">
@@ -95,7 +99,7 @@ function EscalationsTab() {
                 <th>Ticket</th>
                 <th>Category</th>
                 <th>Team</th>
-                <th>Analyst feedback</th>
+                <th>Analyst note</th>
                 <th>Approved by</th>
                 <th>Approved</th>
               </tr>
@@ -104,13 +108,13 @@ function EscalationsTab() {
               {data.map((e) => (
                 <tr key={e.id}>
                   <td>
-                    <strong>{e.id}</strong>
-                    <div className="muted small clamp" title={e.description}>{e.description}</div>
+                    <span className="mono">{e.id}</span>
+                    <div className="muted clamp" title={e.description}>{e.description}</div>
                   </td>
-                  <td>{e.category}<div className="muted small">{e.subcategory}</div></td>
-                  <td><strong>{e.team}</strong></td>
-                  <td className="prewrap">{e.analyst_feedback || <span className="muted">—</span>}</td>
-                  <td title={e.approved_by_username || ""}>{e.approved_by_name || e.approved_by_username || "—"}</td>
+                  <td>{e.category}<div className="muted">{e.subcategory}</div></td>
+                  <td>{e.team}</td>
+                  <td className="prewrap">{e.analyst_feedback || <span className="muted">None</span>}</td>
+                  <td title={e.approved_by_username || ""}>{e.approved_by_name || e.approved_by_username || "Unknown"}</td>
                   <td className="nowrap">{formatTime(e.updated_at)}</td>
                 </tr>
               ))}
@@ -118,20 +122,20 @@ function EscalationsTab() {
           </table>
         </div>
       ) : (
-        <EmptyState icon="📨" title="No escalations yet">Tickets approved by an analyst appear here with their team.</EmptyState>
+        <EmptyState title="No escalations yet" />
       )}
     </>
   );
 }
 
-// ---------------------------------------------------------------- Knowledge Base
+// ---------------------------------------------------------------- Knowledge base
 const splitList = (text, sep) => text.split(sep).map((s) => s.trim()).filter(Boolean);
 const EMPTY_ARTICLE = {
   title: "", category: CATEGORIES[0].category, subcategory: CATEGORIES[0].subcategories[0], app: "",
   error_codes: "", keywords: "", symptoms: "", cause: "", prerequisites: "", steps: "", escalation: "",
 };
 
-function ArticleForm({ onCreated }) {
+function ArticleForm({ onCreated, onCancel }) {
   const [form, setForm] = useState(EMPTY_ARTICLE);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -159,9 +163,9 @@ function ArticleForm({ onCreated }) {
   }
 
   return (
-    <form className="card article-form" onSubmit={submit}>
-      <h3>Add a KB article</h3>
-      <label className="field"><span>Title *</span><input value={form.title} onChange={set("title")} required /></label>
+    <form className="subpanel article-form" onSubmit={submit}>
+      <h3 className="section-label">New article</h3>
+      <label className="field"><span>Title</span><input value={form.title} onChange={set("title")} required /></label>
       <div className="field-row">
         <label className="field">
           <span>Category</span>
@@ -178,81 +182,114 @@ function ArticleForm({ onCreated }) {
             {subcategoriesFor(form.category).map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
-      </div>
-      <div className="field-row">
         <label className="field">
           <span>Application</span>
           <select value={form.app} onChange={set("app")}>
-            <option value="">Any app</option>
+            <option value="">Any application</option>
             {APPS.map((a) => <option key={a}>{a}</option>)}
           </select>
         </label>
-        <label className="field"><span>Error codes (comma-separated)</span><input value={form.error_codes} onChange={set("error_codes")} placeholder="PERF-777" /></label>
       </div>
-      <label className="field"><span>Keywords (comma-separated)</span><input value={form.keywords} onChange={set("keywords")} placeholder="vpn, disconnect, timeout" /></label>
-      <label className="field"><span>Symptoms</span><textarea rows={2} value={form.symptoms} onChange={set("symptoms")} /></label>
-      <label className="field"><span>Cause</span><textarea rows={2} value={form.cause} onChange={set("cause")} /></label>
+      <div className="field-row">
+        <label className="field"><span>Error codes (comma-separated)</span><input value={form.error_codes} onChange={set("error_codes")} placeholder="PERF-777" /></label>
+        <label className="field"><span>Keywords (comma-separated)</span><input value={form.keywords} onChange={set("keywords")} placeholder="vpn, disconnect, timeout" /></label>
+      </div>
+      <div className="field-row">
+        <label className="field"><span>Symptoms</span><textarea rows={2} value={form.symptoms} onChange={set("symptoms")} /></label>
+        <label className="field"><span>Cause</span><textarea rows={2} value={form.cause} onChange={set("cause")} /></label>
+      </div>
       <label className="field"><span>Prerequisites</span><input value={form.prerequisites} onChange={set("prerequisites")} /></label>
-      <label className="field"><span>Steps * (one per line)</span><textarea rows={4} value={form.steps} onChange={set("steps")} required /></label>
+      <label className="field"><span>Steps (one per line)</span><textarea rows={4} value={form.steps} onChange={set("steps")} required /></label>
       <label className="field"><span>Escalation</span><input value={form.escalation} onChange={set("escalation")} placeholder="Escalate to … if …" /></label>
       <ErrorMessage error={error} />
-      <button className="btn btn-primary" disabled={saving}>
-        {saving ? <Spinner label="Saving…" size="sm" /> : "Add article"}
-      </button>
+      <div className="actions-row">
+        <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={saving}>Cancel</button>
+        <button className="btn btn-primary" disabled={saving}>{saving ? <Spinner label="Saving…" /> : "Add article"}</button>
+      </div>
     </form>
   );
 }
 
 function KnowledgeBaseTab({ showToast }) {
   const { data, setData, error, loading, reload } = usePolling(getArticles, 0);
+  const [openId, setOpenId] = useState(null);
+  const [adding, setAdding] = useState(false);
 
   function handleCreated(article) {
     setData((prev) => [...(prev || []), article]);
-    showToast(`${article.id} added — the retrieval index was rebuilt`);
+    setAdding(false);
+    showToast(`${article.id} added; the search index was rebuilt`);
   }
 
   const counts = (data || []).reduce((acc, a) => ({ ...acc, [a.source]: (acc[a.source] || 0) + 1 }), {});
+  const toggle = (id) => setOpenId((cur) => (cur === id ? null : id));
 
   return (
-    <div className="kb-layout">
-      <section>
-        <div className="section-head">
-          <h3>{data ? `${data.length} articles` : "Articles"}</h3>
-          <span className="muted small">
-            {Object.entries(counts).map(([s, n]) => `${n} ${s}`).join(" · ")}
-          </span>
+    <>
+      <div className="tab-toolbar">
+        <span className="muted">
+          {data ? `${data.length} articles` : ""}
+          {data && ` (${Object.entries(counts).map(([s, n]) => `${n} ${s}`).join(", ")})`}
+        </span>
+        {!adding && <button className="btn btn-secondary btn-sm" onClick={() => setAdding(true)}>New article</button>}
+      </div>
+      {adding && <ArticleForm onCreated={handleCreated} onCancel={() => setAdding(false)} />}
+      {error && <ErrorMessage error={error} onRetry={reload} />}
+      {loading && !data ? (
+        <Spinner label="Loading…" />
+      ) : data?.length ? (
+        <div className="table-wrap">
+          <table className="table table-select">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Application</th>
+                <th>Error codes</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((a) => (
+                <Fragment key={a.id}>
+                  <tr
+                    className={`kb-item ${openId === a.id ? "selected" : ""}`}
+                    onClick={() => toggle(a.id)}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toggle(a.id))}
+                    tabIndex={0}
+                    aria-expanded={openId === a.id}
+                  >
+                    <td className="mono nowrap">{a.id}</td>
+                    <td>{a.title}</td>
+                    <td>{a.category}<div className="muted">{a.subcategory}</div></td>
+                    <td>{a.app || <span className="muted">Any</span>}</td>
+                    <td className="mono">{a.error_codes.join(", ") || <span className="muted">None</span>}</td>
+                    <td><SourceBadge source={a.source} /></td>
+                  </tr>
+                  {openId === a.id && (
+                    <tr className="detail-row">
+                      <td colSpan={6}>
+                        <div className="kb-body">
+                          {a.symptoms && <p><strong>Symptoms.</strong> {a.symptoms}</p>}
+                          {a.cause && <p><strong>Cause.</strong> {a.cause}</p>}
+                          {a.prerequisites && <p><strong>Prerequisites.</strong> {a.prerequisites}</p>}
+                          <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+                          {a.escalation && <p><strong>Escalation.</strong> {a.escalation}</p>}
+                          <p className="muted">Keywords: {a.keywords.join(", ") || "none"}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
         </div>
-        {error && <ErrorMessage error={error} onRetry={reload} />}
-        {loading && !data ? (
-          <Spinner label="Loading articles…" />
-        ) : data?.length ? (
-          <div className="kb-list">
-            {data.map((a) => (
-              <details key={a.id} className="kb-item">
-                <summary>
-                  <strong>{a.id}</strong>
-                  <span className="kb-title">{a.title}</span>
-                  <SourceBadge source={a.source} />
-                </summary>
-                <div className="kb-body">
-                  <div className="small muted">
-                    {a.category} / {a.subcategory} · {a.app || "Any app"}
-                    {a.error_codes.length > 0 && ` · ${a.error_codes.join(", ")}`}
-                  </div>
-                  {a.symptoms && <p><strong>Symptoms:</strong> {a.symptoms}</p>}
-                  <ol className="steps">{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-                  {a.escalation && <p className="small"><strong>Escalation:</strong> {a.escalation}</p>}
-                  <div className="chips">{a.keywords.map((k) => <span className="chip" key={k}>{k}</span>)}</div>
-                </div>
-              </details>
-            ))}
-          </div>
-        ) : (
-          <EmptyState icon="📚" title="No articles" />
-        )}
-      </section>
-      <ArticleForm onCreated={handleCreated} />
-    </div>
+      ) : (
+        <EmptyState title="No articles" />
+      )}
+    </>
   );
 }
 
@@ -284,29 +321,29 @@ function EvaluationTab({ report, setReport }) {
 
   return (
     <>
-      <div className="eval-bar">
+      <div className="tab-toolbar">
         <p className="muted">
-          Runs the pipeline on the labeled <strong>test + holdout</strong> tickets only (never the tuning split),
-          against the original knowledge base. Nothing is saved.
+          Runs the pipeline on the labeled test and holdout tickets (never the tuning split) against the original
+          knowledge base. Nothing is saved.
         </p>
         <button className="btn btn-primary" onClick={run} disabled={running}>
-          {running ? <Spinner label="Evaluating… (~15 s)" size="sm" /> : report ? "Run again" : "Run evaluation"}
+          {running ? <Spinner label="Running…" /> : report ? "Run again" : "Run evaluation"}
         </button>
       </div>
       <ErrorMessage error={error} />
 
       {report && (
         <>
-          <div className="metric-grid">
+          <div className="stat-row">
             {METRICS.map(([key, label]) => (
-              <div className="metric-card" key={key}>
-                <div className="metric-value">{pct(report[key])}</div>
-                <div className="metric-label">{label}</div>
+              <div className="stat metric-card" key={key}>
+                <div className="stat-value">{pct(report[key])}</div>
+                <div className="stat-label">{label}</div>
               </div>
             ))}
-            <div className="metric-card metric-neutral">
-              <div className="metric-value">{report.threshold.toFixed(2)}</div>
-              <div className="metric-label">Match threshold · {report.evaluated} tickets</div>
+            <div className="stat">
+              <div className="stat-value">{report.threshold.toFixed(2)}</div>
+              <div className="stat-label">Match threshold, {report.evaluated} tickets</div>
             </div>
           </div>
 
@@ -323,19 +360,19 @@ function EvaluationTab({ report, setReport }) {
                   const catOk = r.predicted_category === r.expected_category && r.predicted_subcategory === r.expected_subcategory;
                   return (
                     <tr key={r.id}>
-                      <td><strong>{r.id}</strong></td>
-                      <td><span className={`badge ${r.split === "holdout" ? "badge-amber" : "badge-gray"}`}>{r.split}</span></td>
-                      <td>{r.expected_category}<div className="muted small">{r.expected_subcategory}</div></td>
-                      <td className={catOk ? "" : "cell-bad"}>{r.predicted_category}<div className="muted small">{r.predicted_subcategory}</div></td>
-                      <td>{r.expected_article || <span className="muted">none</span>}</td>
-                      <td className="small">
-                        {r.top3.map((id) => (
-                          <span key={id} className={`chip ${id === r.expected_article ? "chip-match" : ""}`}>{id}</span>
+                      <td className="mono">{r.id}</td>
+                      <td>{r.split}</td>
+                      <td>{r.expected_category}<div className="muted">{r.expected_subcategory}</div></td>
+                      <td className={catOk ? "" : "cell-bad"}>{r.predicted_category}<div className="muted">{r.predicted_subcategory}</div></td>
+                      <td className="mono">{r.expected_article || <span className="muted">None</span>}</td>
+                      <td className="mono">
+                        {r.top3.map((id, i) => (
+                          <span key={id} className={id === r.expected_article ? "strong" : ""}>{i > 0 && ", "}{id}</span>
                         ))}
                       </td>
                       <td className="num">{r.top_score.toFixed(2)}</td>
                       <td>{r.decision === "MATCH" ? "Match" : "No match"}</td>
-                      <td className="center-text" aria-label={r.correct ? "correct" : "wrong"}>{r.correct ? "✅" : "❌"}</td>
+                      <td className={r.correct ? "" : "cell-bad"}>{r.correct ? "Yes" : "No"}</td>
                     </tr>
                   );
                 })}
@@ -344,18 +381,16 @@ function EvaluationTab({ report, setReport }) {
           </div>
         </>
       )}
-      {!report && !running && !error && (
-        <EmptyState icon="📊" title="No evaluation run yet">Click “Run evaluation” to measure accuracy.</EmptyState>
-      )}
+      {!report && !running && !error && <EmptyState title="No evaluation run yet" />}
     </>
   );
 }
 
 // ---------------------------------------------------------------- Shell
 const TABS = [
-  { id: "alerts", label: "Spike Alerts" },
+  { id: "alerts", label: "Spike alerts" },
   { id: "escalations", label: "Escalations" },
-  { id: "kb", label: "Knowledge Base" },
+  { id: "kb", label: "Knowledge base" },
   { id: "evaluation", label: "Evaluation" },
 ];
 
@@ -363,12 +398,15 @@ export default function AdminView() {
   const [active, setActive] = useState("alerts");
   const [toast, showToast] = useToast();
   const [report, setReport] = useState(null); // kept here so it survives tab switches
-  // Alerts poll on every tab so the red count badge stays live.
+  // Alerts poll on every tab so the open-alert count stays live.
   const alerts = usePolling(getAlerts, REFRESH_MS);
   const openCount = (alerts.data || []).filter((a) => a.status === "OPEN").length;
 
   return (
-    <div>
+    <>
+      <div className="page-head">
+        <h1>Administration</h1>
+      </div>
       <nav className="tabs" role="tablist">
         {TABS.map((t) => (
           <button
@@ -379,11 +417,11 @@ export default function AdminView() {
             onClick={() => setActive(t.id)}
           >
             {t.label}
-            {t.id === "alerts" && openCount > 0 && <span className="tab-badge" aria-label={`${openCount} open`}>{openCount}</span>}
+            {t.id === "alerts" && openCount > 0 && <span className="count" aria-label={`${openCount} open`}>{openCount}</span>}
           </button>
         ))}
       </nav>
-      <section className="card tab-panel">
+      <section className="panel tab-panel">
         {active === "alerts" && (
           <AlertsTab
             alerts={alerts.data}
@@ -399,6 +437,6 @@ export default function AdminView() {
         {active === "evaluation" && <EvaluationTab report={report} setReport={setReport} />}
       </section>
       <Toast toast={toast} />
-    </div>
+    </>
   );
 }

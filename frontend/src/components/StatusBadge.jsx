@@ -1,14 +1,27 @@
-const STATUS = {
-  RESOLVED_AUTO: { label: "Resolved", className: "badge-green", title: "Resolved from the Knowledge Base" },
-  RESOLVED_ANALYST: { label: "Resolved", className: "badge-green", title: "Resolved by a support analyst" },
-  UNDER_EVALUATION: { label: "Under evaluation", className: "badge-amber", title: "Waiting for a support analyst" },
+// Status pill. `audience` = "user" (ticket owner wording) or "staff" (analyst / admin).
+const LABELS = {
+  user: {
+    RESOLVED_AUTO: "Resolved",
+    RESOLVED_ANALYST: "Resolved",
+    UNDER_EVALUATION: "Under evaluation",
+    AWAITING_USER: "Awaiting your reply",
+  },
+  staff: {
+    RESOLVED_AUTO: "Resolved (auto)",
+    RESOLVED_ANALYST: "Resolved (analyst)",
+    UNDER_EVALUATION: "Under evaluation",
+    AWAITING_USER: "Awaiting user",
+  },
 };
 
-export default function StatusBadge({ status }) {
-  const s = STATUS[status] || { label: status, className: "badge-gray", title: status };
-  return (
-    <span className={`badge ${s.className}`} title={s.title}>
-      {s.label}
-    </span>
-  );
+const TONES = {
+  RESOLVED_AUTO: "ok",
+  RESOLVED_ANALYST: "ok",
+  UNDER_EVALUATION: "warn",
+  AWAITING_USER: "info",
+};
+
+export default function StatusBadge({ status, audience = "staff" }) {
+  const label = LABELS[audience]?.[status] ?? status;
+  return <span className={`pill pill-${TONES[status] ?? "neutral"}`}>{label}</span>;
 }

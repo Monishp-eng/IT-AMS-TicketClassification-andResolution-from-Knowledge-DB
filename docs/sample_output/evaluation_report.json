@@ -1,7 +1,7 @@
 {
   "evaluated": 10,
   "category_accuracy": 0.9,
-  "subcategory_accuracy": 0.7,
+  "subcategory_accuracy": 0.8,
   "top1_article_accuracy": 0.875,
   "top3_article_hit_rate": 1,
   "no_match_accuracy": 1,
@@ -133,14 +133,14 @@
       "expected_category": "Access",
       "predicted_category": "Access",
       "expected_subcategory": "Login failure",
-      "predicted_subcategory": "Password reset",
+      "predicted_subcategory": "Login failure",
       "expected_article": null,
       "top3": [
         "KB-002",
         "KB-001",
         "KB-003"
       ],
-      "top_score": 0.2855,
+      "top_score": 0.2105,
       "decision": "NO_MATCH",
       "correct": true
     },

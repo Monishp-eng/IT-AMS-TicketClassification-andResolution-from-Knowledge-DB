@@ -15,6 +15,8 @@ export const subcategoriesFor = (category) =>
   CATEGORIES.find((c) => c.category === category)?.subcategories ?? [];
 
 // Must match backend/app/modules/pipeline/draft.py WARNING_PREFIX.
-export const WARNING_PREFIX = "⚠️ AI-suggested — not from Knowledge Base. Verify before sending.";
+export const WARNING_PREFIX = "Suggested draft - not from the knowledge base. Verify before sending.";
+
+export const ROLE_LABELS = { user: "User", analyst: "Analyst", admin: "Administrator" };
 
 export const REFRESH_MS = 5000;
