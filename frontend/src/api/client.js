@@ -2,7 +2,14 @@ import axios from "axios";
 
 const TOKEN_KEY = "tra_token";
 
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+const defaultApiUrl =
+  typeof window !== "undefined" &&
+  window.location.hostname !== "localhost" &&
+  window.location.hostname !== "127.0.0.1"
+    ? "https://it-ams-ticketclassification.onrender.com/api"
+    : "http://localhost:8000/api";
+
+export const API_URL = import.meta.env.VITE_API_URL || defaultApiUrl;
 
 // localStorage can throw (private mode, blocked storage) — never let it break the app.
 export function getStoredToken() {
