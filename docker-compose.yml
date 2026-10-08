@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ticket_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: ticketdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ticket_backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgrespassword@postgres:5432/ticketdb
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: openai/gpt-oss-120b
+      MATCH_THRESHOLD: "0.35"
+      SPIKE_THRESHOLD: "6"
+      SPIKE_WINDOW_MINUTES: "30"
+      JWT_SECRET: "change_me_to_a_long_random_string_at_least_32_chars"
+      FRONTEND_ORIGIN: "http://localhost:5173,http://localhost:3000,http://localhost"
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000/api
+    container_name: ticket_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:

@@ -32,9 +32,10 @@ async def lifespan(_: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(title="Ticket Resolution Assistant", version="0.1.0", lifespan=lifespan)
 
+    origins = [o.strip() for o in config.FRONTEND_ORIGIN.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[config.FRONTEND_ORIGIN],
+        allow_origins=origins if origins else ["*"],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["Authorization", "Content-Type"],
