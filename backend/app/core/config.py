@@ -18,9 +18,15 @@ GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # --- Database --------------------------------------------------------------
-DATABASE_URL: str = os.getenv(
-    "DATABASE_URL", "postgresql+psycopg2://postgres:postgres@localhost:5432/ticketdb"
-)
+_raw_db = os.getenv("DATABASE_URL", "").strip()
+if not _raw_db:
+    DATABASE_URL: str = "sqlite:///./ticketdb.db"
+elif _raw_db.startswith("postgres://"):
+    DATABASE_URL: str = _raw_db.replace("postgres://", "postgresql+psycopg2://", 1)
+elif _raw_db.startswith("postgresql://") and not _raw_db.startswith("postgresql+"):
+    DATABASE_URL: str = _raw_db.replace("postgresql://", "postgresql+psycopg2://", 1)
+else:
+    DATABASE_URL: str = _raw_db
 
 # --- Pipeline tuning -------------------------------------------------------
 MATCH_THRESHOLD: float = float(os.getenv("MATCH_THRESHOLD", "0.35"))
