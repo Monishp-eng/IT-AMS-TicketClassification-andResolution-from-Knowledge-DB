@@ -19,7 +19,11 @@ GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # --- Database --------------------------------------------------------------
 _raw_db = os.getenv("DATABASE_URL", "").strip()
-if not _raw_db:
+# On Render, localhost has no database running; ignore localhost DATABASE_URL
+if os.getenv("RENDER") and ("localhost" in _raw_db or "127.0.0.1" in _raw_db):
+    print("[config] Running on Render with localhost DATABASE_URL. Falling back to SQLite.")
+    DATABASE_URL: str = "sqlite:///./ticketdb.db"
+elif not _raw_db:
     DATABASE_URL: str = "sqlite:///./ticketdb.db"
 elif _raw_db.startswith("postgres://"):
     DATABASE_URL: str = _raw_db.replace("postgres://", "postgresql+psycopg2://", 1)
